@@ -1,62 +1,81 @@
 package stoktani.web
 
-import stoktani.application.StokTaniService
+import stoktani.domain.{Barang, BatchStok}
+import stoktani.application.{StokTaniService, BarangDenganStok}
+import upickle.default.*
+import java.time.LocalDate
 
-object StokTaniRoutes extends cask.Routes {
+case class StokTaniRoutes()(implicit cc: castor.Context, log: cask.Logger) extends cask.Routes:
 
-  @cask.get("/api/dashboard")
-  def dashboard() = {
-    val data = StokTaniService.getDashboardData()
-    ujson.Obj(
-      "totalJenisBarang" -> data.totalJenisBarang,
-      "jumlahStokMenipis" -> data.jumlahStokMenipis,
-      "distribusiDiproses" -> data.distribusiDiproses,
-      "peringatanStok" -> ujson.Arr.from(data.peringatanStok.map(k =>
-        ujson.Obj(
-          "kode" -> k.kode,
-          "nama" -> k.nama,
-          "kategori" -> k.kategori,
-          "stokSaatIni" -> k.stokSaatIni,
-          "stokMinimum" -> k.stokMinimum
-        )
-      )),
-      "stokPerKategori" -> ujson.Arr.from(data.stokPerKategori.map(r =>
-        ujson.Obj(
-          "kategori" -> r.kategori,
-          "jumlahJenis" -> r.jumlahJenis,
-          "totalStok" -> r.totalStok,
-          "totalNilai" -> r.totalNilai
-        )
-      ))
-    )
-  }
+  // Serializer JSON (uPickle) untuk case class & LocalDate
+  given ReadWriter[LocalDate] = readwriter[String].bimap[LocalDate](_.toString, LocalDate.parse)
+  given ReadWriter[Barang] = macroRW
+  given ReadWriter[BatchStok] = macroRW
+  given ReadWriter[BarangDenganStok] = macroRW
 
-  @cask.get("/api/laporan")
-  def laporan(periode: String = "Semua Periode") = {
-    val data = StokTaniService.getLaporanData(periode)
-    ujson.Obj(
-      "periode" -> data.periode,
-      "totalNilaiPersediaan" -> data.totalNilaiPersediaan,
-      "rekapKategori" -> ujson.Arr.from(data.rekapKategori.map(r =>
-        ujson.Obj(
-          "kategori" -> r.kategori,
-          "jumlahJenis" -> r.jumlahJenis,
-          "totalStok" -> r.totalStok,
-          "totalNilai" -> r.totalNilai
-        )
-      )),
-      "barangKritis" -> ujson.Arr.from(data.barangKritis.map(k =>
-        ujson.Obj(
-          "kode" -> k.kode,
-          "nama" -> k.nama,
-          "kategori" -> k.kategori,
-          "stokSaatIni" -> k.stokSaatIni,
-          "stokMinimum" -> k.stokMinimum,
-          "nilaiPersediaan" -> k.nilaiPersediaan
-        )
-      ))
-    )
-  }
+  // GET /api/barang?q=urea&kategori=Pupuk
+  @cask.get("/api/barang")
+  def getBarang(q: String = "", kategori: String = ""): cask.Response[String] =
+    val hasil = StokTaniService.ambilDaftarBarang(q, kategori)
+    cask.Response(write(hasil), headers = Seq("Content-Type" -> "application/json"))
 
-  initialize()
-}
+  // GET /api/barang/:kode/batch (untuk melihat rincian batch per barang)
+  @cask.get("/api/barang/:kode/batch")
+  def getBatchBarang(kode: String): cask.Response[String] =
+    val batches = StokTaniService.ambilBatchByBarang(kode)
+    cask.Response(write(batches), headers = Seq("Content-Type" -> "application/json"))
+
+  // POST /api/barang
+  @cask.post("/api/barang")
+  def postBarang(request: cask.Request): cask.Response[String] =
+    try
+      val barangBaru = read[Barang](request.text())
+      StokTaniService.tambahBarang(barangBaru) match
+        case Right(b) =>
+          cask.Response(write(b), statusCode = 201, headers = Seq("Content-Type" -> "application/json"))
+        case Left(err) =>
+          cask.Response(write(Map("error" -> err)), statusCode = 400, headers = Seq("Content-Type" -> "application/json"))
+    catch
+      case e: Exception =>
+        cask.Response(write(Map("error" -> "Format JSON tidak valid")), statusCode = 400)
+
+  // PUT /api/barang/:kode
+  @cask.put("/api/barang/:kode")
+  def putBarang(kode: String, request: cask.Request): cask.Response[String] =
+    try
+      val dataUpdate = read[Barang](request.text())
+      StokTaniService.ubahBarang(kode, dataUpdate) match
+        case Right(b) =>
+          cask.Response(write(b), statusCode = 200, headers = Seq("Content-Type" -> "application/json"))
+        case Left(err) =>
+          cask.Response(write(Map("error" -> err)), statusCode = 404, headers = Seq("Content-Type" -> "application/json"))
+    catch
+      case e: Exception =>
+        cask.Response(write(Map("error" -> "Format JSON tidak valid")), statusCode = 400)
+
+  // DELETE /api/barang/:kode
+  @cask.delete("/api/barang/:kode")
+  def deleteBarang(kode: String): cask.Response[String] =
+    StokTaniService.hapusBarang(kode) match
+      case Right(msg) =>
+        cask.Response(write(Map("message" -> msg)), statusCode = 200, headers = Seq("Content-Type" -> "application/json"))
+      case Left(err) =>
+        cask.Response(write(Map("error" -> err)), statusCode = 404, headers = Seq("Content-Type" -> "application/json"))
+
+  // POST /api/stok-masuk
+  @cask.post("/api/stok-masuk")
+  def postStokMasuk(request: cask.Request): cask.Response[String] =
+    try
+      val body       = ujson.read(request.text())
+      val kodeBarang = body("kodeBarang").str
+      val pemasok    = body("pemasok").str
+      val jumlah     = body("jumlah").str // dikirim sebagai string agar diuji pipeline validasi FP
+
+      StokTaniService.catatStokMasuk(kodeBarang, pemasok, jumlah) match
+        case Right(batch) =>
+          cask.Response(write(batch), statusCode = 201, headers = Seq("Content-Type" -> "application/json"))
+        case Left(err) =>
+          cask.Response(write(Map("error" -> err)), statusCode = 400, headers = Seq("Content-Type" -> "application/json"))
+    catch
+      case e: Exception =>
+        cask.Response(write(Map("error" -> "Input stok masuk tidak lengkap")), statusCode = 400)
