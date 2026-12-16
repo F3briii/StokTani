@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StokTani - Sistem Inventaris & Distribusi Pertanian</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navigasi Kiri (5 Halaman sesuai Proposal) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>StokTani</h2>
+        <p>Inventaris Pertanian</p>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-target="page-dashboard">Dashboard</button>
+        <button class="nav-btn" data-target="page-barang">Data Barang</button>
+        <button class="nav-btn" data-target="page-stok-masuk">Stok Masuk</button>
+        <button class="nav-btn" data-target="page-distribusi">Distribusi</button>
+        <button class="nav-btn" data-target="page-laporan">Laporan</button>
+      </nav>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+      <!-- ================= HALAMAN 1: DASHBOARD (FEBRI) ================= -->
+      <section id="page-dashboard" class="page active">
+        <header class="page-header">
+          <h1>Dashboard Ringkasan</h1>
+          <p>Pantauan real-time stok gudang sarana pertanian dan peringatan stok minimum.</p>
+        </header>
+
+        <div class="cards-grid">
+          <div class="card">
+            <span class="card-label">Total Jenis Barang</span>
+            <h2 id="dash-total-barang">0</h2>
+          </div>
+          <div class="card card-warning">
+            <span class="card-label">Peringatan Stok Menipis</span>
+            <h2 id="dash-stok-menipis">0</h2>
+          </div>
+          <div class="card card-info">
+            <span class="card-label">Distribusi Diproses</span>
+            <h2 id="dash-distribusi-diproses">0</h2>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h3>Peringatan Otomatis Stok Menipis</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Stok Saat Ini</th>
+                  <th>Stok Min</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-tabel-peringatan">
+                <tr><td colspan="6">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3>Grafik Stok per Kategori</h3>
+            <div id="dash-grafik-kategori" class="bar-chart-container">
+              <p>Memuat grafik...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HALAMAN 2: DATA BARANG (ILHAM) ================= -->
+      <section id="page-barang" class="page">
+        <header class="page-header">
+          <h1>Data Barang</h1>
+          <p>Area Modul 1 (Dikerjakan oleh Ilham)</p>
+        </header>
+      </section>
+
+      <!-- ================= HALAMAN 3: STOK MASUK (ILHAM) ================= -->
+      <section id="page-stok-masuk" class="page">
+        <header class="page-header">
+          <h1>Stok Masuk</h1>
+          <p>Area Modul 2 (Dikerjakan oleh Ilham)</p>
+        </header>
+      </section>
+
+      <!-- ================= HALAMAN 4: DISTRIBUSI (VEDA) ================= -->
+      <section id="page-distribusi" class="page">
+        <header class="page-header">
+          <h1>Distribusi Barang (FIFO)</h1>
+          <p>Area Modul 3 (Dikerjakan oleh Veda)</p>
+        </header>
+      </section>
+
+      <!-- ================= HALAMAN 5: LAPORAN (FEBRI) ================= -->
+      <section id="page-laporan" class="page">
+        <header class="page-header flex-between">
+          <div>
+            <h1>Laporan Persediaan</h1>
+            <p>Rekapitulasi nilai aset gudang per kategori dan daftar barang kritis.</p>
+          </div>
+          <div class="filter-box">
+            <label for="lap-periode">Periode:</label>
+            <select id="lap-periode">
+              <option value="Semua Periode">Semua Periode</option>
+              <option value="November 2026">November 2026</option>
+              <option value="Desember 2026">Desember 2026</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="cards-grid">
+          <div class="card card-success">
+            <span class="card-label">Total Nilai Persediaan (<span id="lap-label-periode">Semua Periode</span>)</span>
+            <h2 id="lap-total-nilai">Rp 0</h2>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Rekap Nilai Persediaan per Kategori</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                <th>Jumlah Jenis Barang</th>
+                <th>Total Unit Stok</th>
+                <th>Total Nilai Persediaan</th>
+              </tr>
+            </thead>
+            <tbody id="lap-tabel-kategori">
+              <tr><td colspan="4">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel" style="margin-top: 20px;">
+          <h3>Daftar Barang Kritis (Perlu Pengadaan Ulang)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Sisa Stok</th>
+                <th>Batas Minimum</th>
+                <th>Nilai Persediaan</th>
+              </tr>
+            </thead>
+            <tbody id="lap-tabel-kritis">
+              <tr><td colspan="6">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Scala Metals
+.metals/
+.bloop/
+.bsp/
+
+# Build
+target/
+project/target/
+
+# IDE
+.vscode/
+.idea/
