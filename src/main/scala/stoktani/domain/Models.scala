@@ -6,24 +6,25 @@ case class Barang(
   kode: String,
   nama: String,
   kategori: String,
+  satuan: String,
   stokMinimum: Int,
   harga: Double
 )
 
 case class BatchStok(
-  idBatch: String,
+  kodeBatch: String,
   kodeBarang: String,
-  jumlah: Int,
-  tanggalMasuk: LocalDate,
-  pemasok: String
+  pemasok: String,
+  jumlahMasuk: Int,
+  jumlahTersisa: Int,
+  tanggalMasuk: LocalDate
 )
 
 case class Distribusi(
-  idDistribusi: String,
-  penerima: String,
+  kodeDistribusi: String,
   kodeBarang: String,
+  tujuan: String,
   jumlah: Int,
-  status: String
+  status: String,
+  tanggal: LocalDate
 )
-case class Barang(id : string, nama : string, kategori : string, satuan : string, stokMinimum : string, harga : double)
-

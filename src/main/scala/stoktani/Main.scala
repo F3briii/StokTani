@@ -18,7 +18,6 @@ object Main extends cask.MainRoutes:
   def ping() =
     ujson.Obj("status" -> "ok", "pesan" -> "Server StokTani berjalan lancar!")
 
-  // Panggil semua route dari StokTaniRoutes
-  override def allRoutes = Seq(this, StokTaniRoutes)
+  override def allRoutes = Seq(this, StokTaniRoutes())
 
   initialize()
