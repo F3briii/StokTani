@@ -16,6 +16,8 @@ function pindahHalaman(targetId) {
   document.getElementById(targetId)?.classList.add("active");
   document.querySelector(`.nav-btn[data-target="${targetId}"]`)?.classList.add("active");
 
+  localStorage.setItem("stoktani_halaman_aktif", targetId);
+
   if (targetId === "page-dashboard") muatDashboard();
   if (targetId === "page-barang") muatDataBarang();
   if (targetId === "page-stok-masuk") muatDropdownBarang("masuk-barang");
@@ -487,9 +489,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Load awal
+  const halamanTersimpan = localStorage.getItem("stoktani_halaman_aktif") || "page-dashboard";
+  const halamanValid = document.getElementById(halamanTersimpan) ? halamanTersimpan : "page-dashboard";
+
   muatDashboard();
   muatDataBarang();
   muatDropdownBarang("masuk-barang");
   muatDropdownBarang("dist-barang");
   muatDistribusi();
+  pindahHalaman(halamanValid);
 });
