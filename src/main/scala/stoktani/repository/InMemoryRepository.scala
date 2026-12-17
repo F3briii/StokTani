@@ -11,3 +11,6 @@ object InMemoryRepository:
 
   def getSemuaBatch: List[BatchStok] = daftarBatch
   def simpanSemuaBatch(baru: List[BatchStok]): Unit = daftarBatch = baru
+
+  def getSemuaDistribusi: List[Distribusi] = daftarDistribusi
+  def simpanSemuaDistribusi(baru: List[Distribusi]): Unit = daftarDistribusi = baru

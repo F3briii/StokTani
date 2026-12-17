@@ -79,3 +79,54 @@ case class StokTaniRoutes()(implicit cc: castor.Context, log: cask.Logger) exten
     catch
       case e: Exception =>
         cask.Response(write(Map("error" -> "Input stok masuk tidak lengkap")), statusCode = 400)
+
+
+  // GET /api/distribusi
+  @cask.get("/api/distribusi")
+  def getDistribusi(): cask.Response[String] =
+    val daftar = StokTaniService.ambilSemuaDistribusi
+    cask.Response(write(daftar), headers = Seq("Content-Type" -> "application/json"))
+
+  // POST /api/distribusi/hitung-fifo
+  @cask.post("/api/distribusi/hitung-fifo")
+  def postHitungFIFO(request: cask.Request): cask.Response[String] =
+    try
+      val body          = ujson.read(request.text())
+      val kodeBarang    = body("kodeBarang").str
+      val jumlahDiminta = body("jumlahDiminta").num.toInt
+
+      StokTaniService.simulasiAlokasiFIFO(kodeBarang, jumlahDiminta) match
+        case Right(rincian) =>
+          cask.Response(write(rincian), statusCode = 200, headers = Seq("Content-Type" -> "application/json"))
+        case Left(err) =>
+          cask.Response(write(Map("error" -> err)), statusCode = 400, headers = Seq("Content-Type" -> "application/json"))
+    catch
+      case _: Exception =>
+        cask.Response(write(Map("error" -> "Input simulasi FIFO tidak valid")), statusCode = 400)
+
+  // POST /api/distribusi
+  @cask.post("/api/distribusi")
+  def postDistribusi(request: cask.Request): cask.Response[String] =
+    try
+      val body = ujson.read(request.text())
+      val penerima = body("penerima").str
+      val kodeBarang = body("kodeBarang").str
+      val jumlahDiminta = body("jumlahDiminta").num.toInt
+
+      StokTaniService.konfirmasiDistribusi(penerima, kodeBarang, jumlahDiminta) match
+        case Right(distribusi) =>
+          cask.Response(write(distribusi), statusCode = 201, headers = Seq("Content-Type" -> "application/json"))
+        case Left(err) =>
+          cask.Response(write(Map("error" -> err)), statusCode = 400, headers = Seq("Content-Type" -> "application/json"))
+    catch
+      case _: Exception =>
+        cask.Response(write(Map("error" -> "Data permintaan distribusi tidak lengkap")), statusCode = 400)
+
+  // PUT /api/distribusi/:id/status
+  @cask.put("/api/distribusi/:id/status")
+  def putStatusDistribusi(id: String): cask.Response[String] =
+    StokTaniService.lanjutkanStatusDistribusi(id) match
+      case Right(listBaru) =>
+        cask.Response(write(listBaru), statusCode = 200, headers = Seq("Content-Type" -> "application/json"))
+      case Left(err) =>
+        cask.Response(write(Map("error" -> err)), statusCode = 400, headers = Seq("Content-Type" -> "application/json"))

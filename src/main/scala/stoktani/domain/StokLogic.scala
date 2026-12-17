@@ -73,3 +73,50 @@ object StokLogic:
       jumlahTersisa = jumlah,
       tanggalMasuk = tanggal
     )
+
+
+  def validasiPermintaanDistribusi(kodeBarang: String, jumlahBarang: Int, batches: List[BatchStok]): Either[String, Int] = \
+  val totalTersedia = hitungTotalStok(kodeBarang, batches)
+  if jumlahDiminta <= 0 then 
+    Left("Jumlah distribusi harus lebih dari 0.")
+  else if jumlahDiminta > totalTersedia then
+    Left(s"Stok tidak mencukupi. Tersedia: $totalTersedia, diminta: $jumlahDiminta")
+  else
+    Right(jumlahDiminta)
+
+  def urutkanBatchFIFO(kodeBarang: String, batches: List[BatchStok]): List[BatchStok] = 
+    batches
+      .filter(b => b.kodeBarang == kodeBarang && b.jumlahTersisa > 0)
+      .sortBy(_.tanggalMasuk.toEpochDay)
+
+  def alokasiFIFO(sisaPermintaan: Int, batchesUrut: List[BatchStok]): (List[AlokasiBatch], List[BatchStok]) = (sisaPermintaan, batchesUrut) match
+    case (0, sisaBatch) => (Nil, sisaBatch)
+    case (_, Nil) => (Nil, Nil)
+
+    case (butuh, batchTerlama :: sisaBatch) =>
+      val diambil   = math.min(butuh, batchTerlama.jumlahTersisa)
+      val batchUpdated = batchTerlama.copy(jumlahTersisa = batchTerlama.jumlahTersisa - diambil)
+      val alokasiIni   = AlokasiBatch(batchTerlama.idBatch, diambil)
+
+      val (alokasiLanjutan, batchLanjutan) = alokasiFIFO(butuh - diambil, sisaBatch)
+
+      (alokasiIni :: alokasiLanjutan, batchUpdated :: batchLanjutan)
+
+  def terapkanPemotonganBatch(semuaBatch: List[BatchStok], batchTerupdate: List[BatchStok]): List[BatchStok] = 
+    val petaUpdate = batchTerupdate.map(b => b.idBatch -> b).toMap
+    semuaBatch.map(b => petaUpdate.getOrElse(b.idBatch, b))
+
+  def buatDistribusibaru(daftarDistribusi: List[Distribusi], penerima: String, kodeBarang: String, jumlahDiminta: Int, rincian: List[AlokasiBatch], tanggal: LocalDate): Distribusi = 
+    val idBaru = f"DIST-%{daftarDistribusi.size + 1}%03d"
+    Distribusi(idDistribusi = idBaru, penerima = penerima.trim, kodeBarang = kodeBarang, jumlahDiminta = jumlahDiminta, rincianBatch = rincian, status = "Diproses", tanggalDistribusi)
+
+  def ubahStatusBerikutnya(daftar: List[Distribusi], idDistribusi: String): Either[String, List[Distribusi]] = daftar.find(_.idDistribusi == idDistribusi) match
+    case None => Left(s"ID distribusi '$idDistribusi' tidak ditemukan")
+    case Some(dist) =>
+    val statusBaruEither = dist.status match
+      case "Diproses" => Right("Dikirim")
+      case "Dikirim" => Right("Diterima")
+      case "Diterima" => Left("Status tidak bisa diubah lagi")
+      case other => Left(s"Status tidak dikenali: $other")
+
+    statusBaruEither.map { statusBaru => daftar.map(d => if d.idDistribusi == idDistribusi then d.copy(status = statusBaru) else d)}
