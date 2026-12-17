@@ -1,10 +1,11 @@
 package stoktani.repository
 
 import stoktani.domain.{Barang, BatchStok, Distribusi}
-import java.time.LocalDate
 
 object InMemoryRepository:
-  // Data awal disini
+  private var daftarBarang: List[Barang] = List.empty
+  private var daftarBatch: List[BatchStok] = List.empty
+  private var daftarDistribusi: List[Distribusi] = List.empty
   
   def getSemuaBarang: List[Barang] = daftarBarang
   def simpanSemuaBarang(baru: List[Barang]): Unit = daftarBarang = baru

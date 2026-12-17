@@ -4,7 +4,6 @@ import stoktani.domain.{Barang, BatchStok, StokLogic}
 import stoktani.repository.InMemoryRepository
 import java.time.LocalDate
 
-// DTO (Data Transfer Object) untuk menampilkan barang beserta total stok & statusnya ke UI
 case class BarangDenganStok(
   kode: String,
   nama: String,
@@ -22,7 +21,6 @@ object StokTaniService:
     val semuaBarang = InMemoryRepository.getSemuaBarang
     val semuaBatch  = InMemoryRepository.getSemuaBatch
 
-    // Menggabungkan dua predikat filter menggunakan HOF saringBarang
     val predikatGabungan: Barang => Boolean = b =>
       StokLogic.filterNama(kataKunci)(b) && StokLogic.filterKategori(kategori)(b)
 
