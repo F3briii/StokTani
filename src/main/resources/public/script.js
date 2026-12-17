@@ -492,6 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const halamanTersimpan = localStorage.getItem("stoktani_halaman_aktif") || "page-dashboard";
   const halamanValid = document.getElementById(halamanTersimpan) ? halamanTersimpan : "page-dashboard";
 
+  
   muatDashboard();
   muatDataBarang();
   muatDropdownBarang("masuk-barang");
