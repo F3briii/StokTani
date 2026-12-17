@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Sidebar (Tema Hijau Gelap + Aksen Lime) -->
+    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark">
@@ -54,11 +54,10 @@
 
     <!-- Konten Utama -->
     <main class="main-content">
-      <!-- Top Bar (Gaya Kapsul seperti Referensi) -->
       <div class="topbar">
         <div class="search-pill">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" placeholder="Cari data barang, batch, atau kategori..." aria-label="Cari">
+          <input type="text" id="global-search" placeholder="Cari data barang, batch, atau kategori..." aria-label="Cari">
         </div>
         <div class="topbar-right">
           <div class="user-chip">
@@ -149,9 +148,103 @@
         <header class="page-header">
           <div>
             <h1>Data Barang</h1>
-            <p>Kelola katalog sarana pertanian dan rincian batch stok.</p>
+            <p>Kelola katalog sarana pertanian, tambah/edit/hapus barang, dan pantau rincian batch.</p>
           </div>
+          <button id="btn-buka-tambah-barang" class="btn-primary">+ Tambah Barang</button>
         </header>
+
+        <div id="panel-form-barang" class="panel" style="display: none; margin-bottom: 20px;">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 id="judul-form-barang">Tambah Barang Baru</h3>
+            <button type="button" id="btn-tutup-form-barang" class="btn-ghost">Tutup</button>
+          </div>
+          <form id="form-barang" class="form-grid">
+            <div class="form-group">
+              <label for="input-kode">Kode Barang</label>
+              <input type="text" id="input-kode" placeholder="Contoh: BRG-008" required>
+            </div>
+            <div class="form-group">
+              <label for="input-nama">Nama Barang</label>
+              <input type="text" id="input-nama" placeholder="Contoh: Pupuk ZA 50kg" required>
+            </div>
+            <div class="form-group">
+              <label for="input-kategori">Kategori</label>
+              <select id="input-kategori" required>
+                <option value="Benih">Benih</option>
+                <option value="Pupuk">Pupuk</option>
+                <option value="Pestisida">Pestisida</option>
+                <option value="Alat Tani">Alat Tani</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="input-stok-min">Stok Minimum</label>
+              <input type="number" id="input-stok-min" min="0" placeholder="10" required>
+            </div>
+            <div class="form-group">
+              <label for="input-harga">Harga Satuan (Rp)</label>
+              <input type="number" id="input-harga" min="0" placeholder="75000" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="btn-simpan-barang" class="btn-primary">Simpan Barang</button>
+              <button type="button" id="btn-batal-barang" class="btn-secondary">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="filter-barang-q" class="input-pill" placeholder="Cari nama barang...">
+            <select id="filter-barang-kategori" class="select-pill">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Benih">Benih</option>
+              <option value="Pupuk">Pupuk</option>
+              <option value="Pestisida">Pestisida</option>
+              <option value="Alat Tani">Alat Tani</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Total Stok</th>
+                  <th>Stok Min</th>
+                  <th>Harga Satuan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-barang">
+                <tr><td colspan="7" class="empty-cell">Memuat data barang...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-detail-batch" class="panel" style="display: none; margin-top: 20px;">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 id="judul-detail-batch">Rincian Batch</h3>
+            <button type="button" id="btn-tutup-batch" class="btn-ghost">Tutup</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode Batch</th>
+                  <th>Pemasok</th>
+                  <th>Tanggal Masuk</th>
+                  <th>Jumlah Masuk</th>
+                  <th>Sisa Stok</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-detail-batch">
+                <tr><td colspan="5" class="empty-cell">Pilih barang untuk melihat batch.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ================= HALAMAN 3: STOK MASUK ================= -->
@@ -159,9 +252,57 @@
         <header class="page-header">
           <div>
             <h1>Stok Masuk</h1>
-            <p>Catat penerimaan barang dari pemasok per batch.</p>
+            <p>Catat penerimaan barang dari pemasok. Setiap input otomatis membuat kode batch baru.</p>
           </div>
         </header>
+
+        <div class="panel" style="margin-bottom: 20px;">
+          <div class="panel-header">
+            <h3>Form Penerimaan Stok Baru</h3>
+          </div>
+          <form id="form-stok-masuk" class="form-grid">
+            <div class="form-group">
+              <label for="masuk-barang">Pilih Barang</label>
+              <select id="masuk-barang" required>
+                <option value="">-- Memuat daftar barang --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="masuk-pemasok">Nama Pemasok</label>
+              <input type="text" id="masuk-pemasok" placeholder="Contoh: PT Pupuk Indonesia" required>
+            </div>
+            <div class="form-group">
+              <label for="masuk-jumlah">Jumlah Masuk</label>
+              <input type="number" id="masuk-jumlah" min="1" placeholder="25" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Catat Stok Masuk</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Riwayat Batch Tersimpan (Pilih Barang di Atas untuk Filter)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode Batch</th>
+                  <th>Kode Barang</th>
+                  <th>Pemasok</th>
+                  <th>Tanggal Masuk</th>
+                  <th>Jumlah Masuk</th>
+                  <th>Sisa Stok</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-riwayat-masuk">
+                <tr><td colspan="6" class="empty-cell">Pilih barang di atas untuk melihat riwayat batch.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ================= HALAMAN 4: DISTRIBUSI ================= -->
@@ -169,9 +310,68 @@
         <header class="page-header">
           <div>
             <h1>Distribusi Barang (FIFO)</h1>
-            <p>Penyaluran barang otomatis berdasarkan batch terlama.</p>
+            <p>Salurkan barang ke kelompok tani. Sistem otomatis memotong batch yang paling awal masuk.</p>
           </div>
         </header>
+
+        <!-- Form Simulasi & Konfirmasi Distribusi -->
+        <div class="panel" style="margin-bottom: 20px;">
+          <div class="panel-header">
+            <h3>Buat Permintaan Distribusi Baru</h3>
+          </div>
+          <form id="form-distribusi" class="form-grid">
+            <div class="form-group">
+              <label for="dist-penerima">Nama Penerima / Poktan</label>
+              <input type="text" id="dist-penerima" placeholder="Contoh: Poktan Maju Jaya" required>
+            </div>
+            <div class="form-group">
+              <label for="dist-barang">Pilih Barang</label>
+              <select id="dist-barang" required>
+                <option value="">-- Memuat daftar barang --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dist-jumlah">Jumlah Diminta</label>
+              <input type="number" id="dist-jumlah" min="1" placeholder="20" required>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="btn-simulasi-fifo" class="btn-secondary">Cek Simulasi FIFO</button>
+              <button type="submit" class="btn-primary">Konfirmasi Distribusi</button>
+            </div>
+          </form>
+
+          <!-- Hasil Simulasi FIFO -->
+          <div id="hasil-simulasi-fifo" class="simulasi-box" style="display: none; margin-top: 16px;">
+            <div class="simulasi-title">Pratinjau Alokasi Batch (FIFO):</div>
+            <div id="isi-simulasi-fifo" class="simulasi-list"></div>
+          </div>
+        </div>
+
+        <!-- Tabel Riwayat Distribusi -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Daftar Riwayat Distribusi</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Penerima</th>
+                  <th>Kode Barang</th>
+                  <th>Jumlah</th>
+                  <th>Alokasi Batch</th>
+                  <th>Tanggal</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-distribusi">
+                <tr><td colspan="8" class="empty-cell">Memuat data distribusi...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ================= HALAMAN 5: LAPORAN ================= -->
